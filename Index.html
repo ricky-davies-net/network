@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Network Practice - Learn Ports + Subnet</title>
+<style>
+*{box-sizing:border-box;} body{font-family:Arial,sans-serif;background:#0F2A44;color:#1A1A1A;margin:0;line-height:1.5;}
+.top{background:#0F2A44;color:white;text-align:center;padding:24px 16px 18px;} .top h1{margin:0 0 6px;font-size:24px;} .top p{margin:0;color:#CDE8E8;font-size:14px;}
+.tabs{display:flex;max-width:860px;margin:16px auto 0;padding:0 16px;gap:8px;} .tabbtn{flex:1;padding:12px;border:none;border-radius:10px 10px 0 0;font-size:15px;font-weight:bold;cursor:pointer;background:#D9E2E8;color:#0F2A44;} .tabbtn.active{background:white;}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 32px;} .card{background:white;border-radius:0 0 12px 12px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.18);} .card h2{margin:0 0 8px;font-size:18px;color:#0F2A44;} .card p{font-size:14px;}
+label{font-weight:bold;font-size:13px;display:block;margin-top:12px;} input,select{width:100%;padding:10px;margin-top:4px;border:1px solid #D9E2E8;border-radius:8px;font-size:15px;}
+.row{display:flex;gap:10px;} .row>div{flex:1;} .btn{display:inline-block;background:#0F2A44;color:white;border:none;padding:11px 18px;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:12px;text-decoration:none;} .btn.teal{background:#0E7C7B;} .btn.gold{background:#E8A317;color:#0F2A44;} .btn.light{background:#F2F5F7;color:#0F2A44;border:1px solid #D9E2E8;}
+.result{background:#F2F5F7;border-radius:10px;padding:14px;margin-top:14px;} .result table{width:100%;border-collapse:collapse;font-size:14px;} .result td{padding:7px 6px;border-bottom:1px solid #E6EAF0;} .result td:first-child{font-weight:bold;color:#0F2A44;width:42%;}
+table.ports{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;} table.ports th{text-align:left;background:#0F2A44;color:white;padding:8px;font-size:12px;} table.ports td{padding:8px;border-bottom:1px solid #E6EAF0;vertical-align:top;}
+.small{font-size:12.5px;color:#5A6B7A;} .footer{text-align:center;color:#CDE8E8;font-size:12px;padding:0 16px 20px;}
+@media(max-width:560px){.row{flex-direction:column;}}
+</style></head><body>
+<div class="top"><h1>Network Practice - Learn</h1><p>Subnet Calculator + Port Numbers Learning &nbsp;•&nbsp; For CCST / SC-900 / Cisco</p>
+<div style="margin-top:10px;"><a class="btn gold" href="port-quiz.html">Go to Port Quiz → Test yourself</a></div></div>
+<div class="tabs"><button class="tabbtn active" onclick="showTab('subnet',this)">🧮 Subnet Calculator</button><button class="tabbtn" onclick="showTab('ports',this)">📖 Port Numbers - Learn</button></div>
+<div class="wrap">
+<div id="tab-subnet" class="card">
+<h2>Subnet Calculator</h2><p>Type an IP and CIDR, e.g. <strong>192.168.1.10 /24</strong>.</p>
+<div class="row"><div><label>IP Address</label><input id="ipInput" value="192.168.1.10"></div><div><label>CIDR</label><input id="cidrInput" type="number" min="0" max="32" value="24"></div></div>
+<button class="btn" onclick="calcSubnet()">Calculate</button><button class="btn teal" onclick="randomSubnet()">🎲 Practice one</button>
+<div id="subnetResult"></div>
+<p class="small"><strong>Remember:</strong> /24 = 256 addrs, 254 hosts. /25 = 128, 126 hosts. First = network, last = broadcast - can't use those for devices.</p>
+<div style="background:#FFF8E1;border-radius:10px;padding:12px;margin-top:12px;"><strong>Cheat sheet</strong><br><span class="small">/30=2 hosts • /29=6 • /28=14 • /27=30 • /26=62 • /25=126 • /24=254 • /23=510 • /16=65,534</span></div>
+</div>
+<div id="tab-ports" class="card" style="display:none;">
+<h2>Port Numbers - Learn (39 ports)</h2><p>A port is a door number. IP gets you to the house, port gets you to the right door.</p>
+<div class="row"><div><label>Filter</label><select id="portFilter" onchange="renderPorts()"><option value="all">Show all</option><option value="web">Web</option><option value="email">Email</option><option value="file">File / Remote</option><option value="network">Network Services</option></select></div><div><label>Search</label><input id="portSearch" placeholder="e.g. 443 or HTTPS or DNS" oninput="renderPorts()"></div></div>
+<table class="ports"><thead><tr><th>Port</th><th>Service</th><th>TCP / UDP</th><th>What it does</th></tr></thead><tbody id="portsBody"></tbody></table>
+<div style="background:#E6F2F2;border-radius:10px;padding:14px;margin-top:14px;"><strong>Ready to test?</strong> When you've read through these, go to the Quiz page - it will ask you them in random order and keep your score.<br><a class="btn gold" href="port-quiz.html">Go to Port Quiz →</a></div>
+<div style="background:#FFF8E1;border-radius:10px;padding:12px;margin-top:12px;"><strong>Learn these 10 first</strong><br><span class="small">21 FTP • 22 SSH • 23 Telnet • 25 SMTP • 53 DNS • 80 HTTP • 110 POP3 • 143 IMAP • 443 HTTPS • 3389 RDP</span></div>
+</div></div>
+<div class="footer">Learn page • Works offline • No login</div>
+<script>
+const ports = [
+{port:20, service:'FTP Data', proto:'TCP', cat:'file', desc:'File Transfer - the data channel, moves the actual files.'},
+{port:21, service:'FTP Control', proto:'TCP', cat:'file', desc:'File Transfer - the control channel, sends commands. Old, not secure.'},
+{port:22, service:'SSH', proto:'TCP', cat:'file', desc:'Secure Shell - secure remote login to a server / router. Encrypted.'},
+{port:23, service:'Telnet', proto:'TCP', cat:'file', desc:'Telnet - old remote login, sends passwords in plain text. Do not use.'},
+{port:25, service:'SMTP', proto:'TCP', cat:'email', desc:'Simple Mail Transfer - sending email out.'},
+{port:49, service:'TACACS+', proto:'TCP', cat:'network', desc:'Cisco - checks who can log into network devices.'},
+{port:53, service:'DNS', proto:'TCP / UDP', cat:'network', desc:'Domain Name System - turns google.com into an IP address.'},
+{port:'67 / 68', service:'DHCP', proto:'UDP', cat:'network', desc:'Gives devices an IP automatically when they join a network.'},
+{port:69, service:'TFTP', proto:'UDP', cat:'file', desc:'Trivial FTP - simple file transfer, often for router / switch configs. No login.'},
+{port:80, service:'HTTP', proto:'TCP', cat:'web', desc:'Web traffic, not encrypted. Anyone can read it.'},
+{port:88, service:'Kerberos', proto:'TCP / UDP', cat:'network', desc:'Windows login / authentication - proves who you are.'},
+{port:110, service:'POP3', proto:'TCP', cat:'email', desc:'Download email to your device, then deletes from server.'},
+{port:119, service:'NNTP', proto:'TCP', cat:'network', desc:'Network News - old newsgroups / discussion groups.'},
+{port:123, service:'NTP', proto:'UDP', cat:'network', desc:'Network Time - keeps clocks on devices in sync.'},
+{port:135, service:'RPC', proto:'TCP', cat:'network', desc:'Remote Procedure Call - Windows apps talking to each other.'},
+{port:'137-139', service:'NetBIOS', proto:'TCP / UDP', cat:'file', desc:'Old Windows file / printer sharing. Mostly replaced by SMB 445.'},
+{port:143, service:'IMAP', proto:'TCP', cat:'email', desc:'Read email on the server, keeps it synced on all devices.'},
+{port:'161 / 162', service:'SNMP', proto:'UDP', cat:'network', desc:'Monitors network devices - routers, switches, printers. 161 = query, 162 = trap / alert.'},
+{port:389, service:'LDAP', proto:'TCP / UDP', cat:'network', desc:'Directory lookup - finds users / computers on a network.'},
+{port:443, service:'HTTPS', proto:'TCP', cat:'web', desc:'Secure web traffic - encrypted. Padlock in browser.'},
+{port:445, service:'SMB', proto:'TCP', cat:'file', desc:'File sharing on Windows - shared folders / printers.'},
+{port:500, service:'ISAKMP / IPsec', proto:'UDP', cat:'network', desc:'Sets up a secure VPN tunnel.'},
+{port:514, service:'Syslog', proto:'UDP', cat:'network', desc:'Sends logs from devices to a central log server.'},
+{port:636, service:'LDAPS', proto:'TCP', cat:'network', desc:'Secure LDAP - encrypted version of 389.'},
+{port:993, service:'IMAPS', proto:'TCP', cat:'email', desc:'IMAP over TLS - secure version of 143.'},
+{port:995, service:'POP3S', proto:'TCP', cat:'email', desc:'POP3 over TLS - secure version of 110.'},
+{port:1433, service:'SQL Server', proto:'TCP', cat:'network', desc:'Database - Microsoft SQL Server.'},
+{port:1521, service:'Oracle DB', proto:'TCP', cat:'network', desc:'Database - Oracle.'},
+{port:1723, service:'PPTP', proto:'TCP', cat:'network', desc:'Old VPN protocol - not secure anymore.'},
+{port:'1812 / 1813', service:'RADIUS', proto:'UDP', cat:'network', desc:'Checks WiFi / VPN logins. 1812 = auth, 1813 = accounting.'},
+{port:2049, service:'NFS', proto:'TCP / UDP', cat:'file', desc:'Network File System - Linux / Unix file sharing.'},
+{port:3306, service:'MySQL', proto:'TCP', cat:'network', desc:'Database - MySQL / MariaDB.'},
+{port:3389, service:'RDP', proto:'TCP / UDP', cat:'file', desc:'Remote Desktop - control another Windows PC remotely.'},
+{port:5060, service:'SIP', proto:'TCP / UDP', cat:'network', desc:'Voice over IP - sets up phone calls.'},
+{port:5432, service:'PostgreSQL', proto:'TCP', cat:'network', desc:'Database - PostgreSQL.'},
+{port:5900, service:'VNC', proto:'TCP', cat:'file', desc:'Remote control - see and control another computer screen.'},
+{port:8080, service:'HTTP Alt', proto:'TCP', cat:'web', desc:'Alternative web port - often used for testing / proxies.'},
+{port:8443, service:'HTTPS Alt', proto:'TCP', cat:'web', desc:'Alternative secure web port.'},
+{port:27017, service:'MongoDB', proto:'TCP', cat:'network', desc:'Database - MongoDB.'},
+];
+function showTab(id,btn){document.getElementById('tab-subnet').style.display=id==='subnet'?'block':'none';document.getElementById('tab-ports').style.display=id==='ports'?'block':'none';document.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
+function ipToInt(ip){const p=ip.trim().split('.').map(Number);if(p.length!==4||p.some(n=>isNaN(n)||n<0||n>255))return null;return ((p[0]<<24)>>>0)+(p[1]<<16)+(p[2]<<8)+p[3];}
+function intToIp(n){return [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.');}
+function calcSubnet(){const ip=document.getElementById('ipInput').value;const cidr=parseInt(document.getElementById('cidrInput').value);const ipInt=ipToInt(ip);if(ipInt===null||isNaN(cidr)){document.getElementById('subnetResult').innerHTML='<div class="result">Check IP - e.g. 192.168.1.10 /24</div>';return;}const maskInt=cidr===0?0:(0xFFFFFFFF<<(32-cidr))>>>0;const wildInt=(~maskInt)>>>0;const netInt=(ipInt&maskInt)>>>0;const bcInt=(netInt|wildInt)>>>0;const total=Math.pow(2,32-cidr);const usable=total<=2?0:total-2;const first=total<=2?intToIp(netInt):intToIp(netInt+1);const last=total<=2?intToIp(bcInt):intToIp(bcInt-1);document.getElementById('subnetResult').innerHTML=`<div class="result"><table><tr><td>Subnet Mask</td><td>${intToIp(maskInt)}</td></tr><tr><td>Wildcard</td><td>${intToIp(wildInt)}</td></tr><tr><td>Network</td><td>${intToIp(netInt)}</td></tr><tr><td>Broadcast</td><td>${intToIp(bcInt)}</td></tr><tr><td>Usable Range</td><td>${first} → ${last}</td></tr><tr><td>Total</td><td>${total.toLocaleString()}</td></tr><tr><td>Usable hosts</td><td><strong>${usable.toLocaleString()}</strong></td></tr></table></div>`;}
+function randomSubnet(){const bases=['192.168.1.10','10.0.0.5','172.16.0.20','192.168.0.100','10.1.1.50'];const cidrs=[24,25,26,27,28,23,22];document.getElementById('ipInput').value=bases[Math.floor(Math.random()*bases.length)];document.getElementById('cidrInput').value=cidrs[Math.floor(Math.random()*cidrs.length)];calcSubnet();}
+function renderPorts(){const f=document.getElementById('portFilter').value;const q=document.getElementById('portSearch').value.toLowerCase();const body=document.getElementById('portsBody');body.innerHTML=ports.filter(p=>{if(f!=='all'&&p.cat!==f)return false;if(q&&!(String(p.port).includes(q)||p.service.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)))return false;return true;}).map(p=>`<tr><td><strong>${p.port}</strong></td><td>${p.service}</td><td>${p.proto}</td><td>${p.desc}</td></tr>`).join('')||'<tr><td colspan="4">No matches</td></tr>';}
+renderPorts();calcSubnet();
+</script></body></html>

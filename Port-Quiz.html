@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Port Numbers Quiz</title>
+<style>
+*{box-sizing:border-box;} body{font-family:Arial,sans-serif;background:#0F2A44;color:#1A1A1A;margin:0;line-height:1.5;}
+.top{background:#0F2A44;color:white;text-align:center;padding:24px 16px 18px;} .top h1{margin:0 0 6px;font-size:24px;} .top p{margin:0;color:#CDE8E8;font-size:14px;}
+.wrap{max-width:700px;margin:0 auto;padding:16px 16px 32px;} .card{background:white;border-radius:12px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.18);}
+.btn{display:inline-block;background:#0F2A44;color:white;border:none;padding:11px 18px;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:10px;text-decoration:none;} .btn.teal{background:#0E7C7B;} .btn.gold{background:#E8A317;color:#0F2A44;} .btn.light{background:#F2F5F7;color:#0F2A44;border:1px solid #D9E2E8;}
+.quizbox{background:#E6F2F2;border:2px solid #0E7C7B;border-radius:12px;padding:16px;margin-top:14px;} .quizbox h3{margin:0 0 8px;font-size:18px;}
+.opt{display:block;width:100%;text-align:left;background:white;border:1px solid #D9E2E8;padding:12px;border-radius:8px;margin:6px 0;font-size:15px;cursor:pointer;} .opt:hover{border-color:#0E7C7B;} .opt.correct{background:#DFF5DF;border-color:#1A6B1A;} .opt.wrong{background:#FCE8E8;border-color:#9B1A1A;}
+.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold;} .good{background:#DFF5DF;color:#1A6B1A;} .bad{background:#FCE8E8;color:#9B1A1A;} .muted{background:#E6F2F2;color:#0E7C7B;}
+.small{font-size:12.5px;color:#5A6B7A;} .footer{text-align:center;color:#CDE8E8;font-size:12px;padding:0 16px 20px;}
+label{font-weight:bold;font-size:13px;} select{padding:8px;border-radius:8px;border:1px solid #D9E2E8;margin-left:6px;}
+.progress{background:#D9E2E8;height:10px;border-radius:10px;overflow:hidden;margin:10px 0;} .bar{background:#0E7C7B;height:100%;width:0%;transition:width .3s;}
+</style></head><body>
+<div class="top"><h1>Port Numbers Quiz</h1><p>Test yourself - 39 ports • Learn first, then quiz</p><div style="margin-top:10px;"><a class="btn light" href="index.html">← Back to Learn Page</a></div></div>
+<div class="wrap"><div class="card">
+<h2 style="margin:0 0 6px;color:#0F2A44;">How it works</h2>
+<p style="margin:0;font-size:14px;">Pick a mode, answer 10 questions, try to beat your last score. It picks random ports each time, so you can't just memorise the order.</p>
+<div style="margin-top:12px;"><label>Mode:</label> <select id="mode"><option value="mixed">Mixed - both ways</option><option value="portToService">Port → Service (What uses port 443?)</option><option value="serviceToPort">Service → Port (What port does DNS use?)</option><option value="easy">Easy - Top 10 only</option></select>
+<label style="margin-left:12px;">Questions:</label> <select id="qtotal"><option>5</option><option selected>10</option><option>20</option></select></div>
+<div class="quizbox">
+<p style="margin:0;">Score: <strong><span id="score">0</span> / <span id="total">10</span></strong> &nbsp;•&nbsp; Streak: <strong><span id="streak">0</span></strong> &nbsp;•&nbsp; Question: <strong><span id="qnum">1</span></strong></p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="quizQ" style="margin-top:6px;"></div><div id="quizOpts"></div><div id="quizFeedback" style="margin-top:10px;"></div>
+<button class="btn gold" onclick="nextQuestion()">Next question →</button> <button class="btn light" onclick="startQuiz()">Restart quiz</button>
+</div>
+<div id="finalBox" style="display:none;background:#FFF8E1;border-radius:10px;padding:14px;margin-top:14px;"></div>
+<div style="background:#F2F5F7;border-radius:10px;padding:12px;margin-top:14px;"><strong>Quick tip:</strong> If you get one wrong, read the description - it tells you what it does in plain English. Then hit Next. Don't just guess and move on.<br><a class="btn teal" href="index.html">← Back to Learn Page to revise</a></div>
+</div></div>
+<div class="footer">Quiz page • Works offline • 39 ports</div>
+<script>
+const ports = [
+{port:20, service:'FTP Data', proto:'TCP', cat:'file', desc:'File Transfer - the data channel, moves the actual files.'},
+{port:21, service:'FTP Control', proto:'TCP', cat:'file', desc:'File Transfer - the control channel, sends commands. Old, not secure.'},
+{port:22, service:'SSH', proto:'TCP', cat:'file', desc:'Secure Shell - secure remote login to a server / router. Encrypted.'},
+{port:23, service:'Telnet', proto:'TCP', cat:'file', desc:'Telnet - old remote login, sends passwords in plain text. Do not use.'},
+{port:25, service:'SMTP', proto:'TCP', cat:'email', desc:'Simple Mail Transfer - sending email out.'},
+{port:49, service:'TACACS+', proto:'TCP', cat:'network', desc:'Cisco - checks who can log into network devices.'},
+{port:53, service:'DNS', proto:'TCP / UDP', cat:'network', desc:'Domain Name System - turns google.com into an IP address.'},
+{port:'67 / 68', service:'DHCP', proto:'UDP', cat:'network', desc:'Gives devices an IP automatically when they join a network.'},
+{port:69, service:'TFTP', proto:'UDP', cat:'file', desc:'Trivial FTP - simple file transfer, often for router / switch configs. No login.'},
+{port:80, service:'HTTP', proto:'TCP', cat:'web', desc:'Web traffic, not encrypted. Anyone can read it.'},
+{port:88, service:'Kerberos', proto:'TCP / UDP', cat:'network', desc:'Windows login / authentication - proves who you are.'},
+{port:110, service:'POP3', proto:'TCP', cat:'email', desc:'Download email to your device, then deletes from server.'},
+{port:119, service:'NNTP', proto:'TCP', cat:'network', desc:'Network News - old newsgroups / discussion groups.'},
+{port:123, service:'NTP', proto:'UDP', cat:'network', desc:'Network Time - keeps clocks on devices in sync.'},
+{port:135, service:'RPC', proto:'TCP', cat:'network', desc:'Remote Procedure Call - Windows apps talking to each other.'},
+{port:'137-139', service:'NetBIOS', proto:'TCP / UDP', cat:'file', desc:'Old Windows file / printer sharing. Mostly replaced by SMB 445.'},
+{port:143, service:'IMAP', proto:'TCP', cat:'email', desc:'Read email on the server, keeps it synced on all devices.'},
+{port:'161 / 162', service:'SNMP', proto:'UDP', cat:'network', desc:'Monitors network devices - routers, switches, printers. 161 = query, 162 = trap / alert.'},
+{port:389, service:'LDAP', proto:'TCP / UDP', cat:'network', desc:'Directory lookup - finds users / computers on a network.'},
+{port:443, service:'HTTPS', proto:'TCP', cat:'web', desc:'Secure web traffic - encrypted. Padlock in browser.'},
+{port:445, service:'SMB', proto:'TCP', cat:'file', desc:'File sharing on Windows - shared folders / printers.'},
+{port:500, service:'ISAKMP / IPsec', proto:'UDP', cat:'network', desc:'Sets up a secure VPN tunnel.'},
+{port:514, service:'Syslog', proto:'UDP', cat:'network', desc:'Sends logs from devices to a central log server.'},
+{port:636, service:'LDAPS', proto:'TCP', cat:'network', desc:'Secure LDAP - encrypted version of 389.'},
+{port:993, service:'IMAPS', proto:'TCP', cat:'email', desc:'IMAP over TLS - secure version of 143.'},
+{port:995, service:'POP3S', proto:'TCP', cat:'email', desc:'POP3 over TLS - secure version of 110.'},
+{port:1433, service:'SQL Server', proto:'TCP', cat:'network', desc:'Database - Microsoft SQL Server.'},
+{port:1521, service:'Oracle DB', proto:'TCP', cat:'network', desc:'Database - Oracle.'},
+{port:1723, service:'PPTP', proto:'TCP', cat:'network', desc:'Old VPN protocol - not secure anymore.'},
+{port:'1812 / 1813', service:'RADIUS', proto:'UDP', cat:'network', desc:'Checks WiFi / VPN logins. 1812 = auth, 1813 = accounting.'},
+{port:2049, service:'NFS', proto:'TCP / UDP', cat:'file', desc:'Network File System - Linux / Unix file sharing.'},
+{port:3306, service:'MySQL', proto:'TCP', cat:'network', desc:'Database - MySQL / MariaDB.'},
+{port:3389, service:'RDP', proto:'TCP / UDP', cat:'file', desc:'Remote Desktop - control another Windows PC remotely.'},
+{port:5060, service:'SIP', proto:'TCP / UDP', cat:'network', desc:'Voice over IP - sets up phone calls.'},
+{port:5432, service:'PostgreSQL', proto:'TCP', cat:'network', desc:'Database - PostgreSQL.'},
+{port:5900, service:'VNC', proto:'TCP', cat:'file', desc:'Remote control - see and control another computer screen.'},
+{port:8080, service:'HTTP Alt', proto:'TCP', cat:'web', desc:'Alternative web port - often used for testing / proxies.'},
+{port:8443, service:'HTTPS Alt', proto:'TCP', cat:'web', desc:'Alternative secure web port.'},
+{port:27017, service:'MongoDB', proto:'TCP', cat:'network', desc:'Database - MongoDB.'},
+];
+let score=0, streak=0, bestStreak=0, qnum=1, qtotal=10, current=null, answered=false;
+function startQuiz(){score=0;streak=0;bestStreak=0;qnum=1;qtotal=parseInt(document.getElementById('qtotal').value);document.getElementById('score').textContent='0';document.getElementById('streak').textContent='0';document.getElementById('total').textContent=qtotal;document.getElementById('finalBox').style.display='none';nextQuestion();}
+function getPool(){const m=document.getElementById('mode').value;if(m==='easy') return ports.filter(p=>[21,22,23,25,53,80,110,143,443,3389].includes(Number(String(p.port).split(' ')[0])));return ports;}
+function nextQuestion(){
+if(qnum>qtotal){showFinal();return;}
+const pool=getPool();const mode=document.getElementById('mode').value;let kind=mode;if(mode==='mixed') kind=Math.random()<0.5?'portToService':'serviceToPort';if(mode==='easy') kind=Math.random()<0.5?'portToService':'serviceToPort';
+const p=pool[Math.floor(Math.random()*pool.length)];current={kind,p};answered=false;
+document.getElementById('qnum').textContent=qnum;document.getElementById('quizFeedback').innerHTML='';document.getElementById('bar').style.width=((qnum-1)/qtotal*100)+'%';
+let opts=[],correctText='';
+if(kind==='portToService'){document.getElementById('quizQ').innerHTML=`<strong style="font-size:18px;">What service uses port ${p.port}?</strong>`;correctText=`${p.service} - ${p.desc}`;opts=[correctText];while(opts.length<4){const r=pool[Math.floor(Math.random()*pool.length)];const t=`${r.service} - ${r.desc}`;if(!opts.includes(t))opts.push(t);}}
+else{document.getElementById('quizQ').innerHTML=`<strong style="font-size:18px;">What port does ${p.service} use?</strong><br><span class="small">${p.desc}</span>`;correctText=`${p.port}`;opts=[correctText];while(opts.length<4){const r=pool[Math.floor(Math.random()*pool.length)];const t=`${r.port}`;if(!opts.includes(t))opts.push(t);}}
+opts=opts.sort(()=>Math.random()-0.5);
+document.getElementById('quizOpts').innerHTML=opts.map(o=>`<button class="opt" onclick="answerQuiz(this, '${o.replace(/'/g,"\\'")}', '${correctText.replace(/'/g,"\\'")}')">${o}</button>`).join('');
+}
+function answerQuiz(btn,chosen,correct){
+if(answered)return;answered=true;
+const all=document.querySelectorAll('#quizOpts .opt');all.forEach(b=>b.disabled=true);
+if(chosen===correct){btn.classList.add('correct');score++;streak++;bestStreak=Math.max(bestStreak,streak);document.getElementById('quizFeedback').innerHTML=`<span class="pill good">✓ Correct!</span> <span>${correct}</span>`;}
+else{btn.classList.add('wrong');all.forEach(b=>{if(b.textContent===correct)b.classList.add('correct');});streak=0;document.getElementById('quizFeedback').innerHTML=`<span class="pill bad">✗ Not quite</span> <span>Correct: <strong>${correct}</strong></span>`;}
+document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;qnum++;
+}
+function showFinal(){document.getElementById('bar').style.width='100%';document.getElementById('quizQ').innerHTML='<strong>Done!</strong>';document.getElementById('quizOpts').innerHTML='';const pct=Math.round(score/qtotal*100);let msg=pct>=80?'Brilliant - you know these. Try 20 questions next.':pct>=50?'Good - you know the main ones. Go revise the ones you missed on the Learn page.':'Keep going - go back to Learn, read the Top 10, then try Easy mode.';document.getElementById('finalBox').style.display='block';document.getElementById('finalBox').innerHTML=`<strong>Final score: ${score} / ${qtotal} (${pct}%)</strong><br>Best streak: ${bestStreak}<br>${msg}<br><button class="btn gold" onclick="startQuiz()">Try again</button> <a class="btn teal" href="index.html">Back to Learn</a>`;}
+document.getElementById('mode').addEventListener('change', startQuiz);document.getElementById('qtotal').addEventListener('change', startQuiz);
+startQuiz();
+</script></body></html>
