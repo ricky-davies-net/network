@@ -13,7 +13,7 @@
 label{font-weight:bold;font-size:13px;} select{padding:8px;border-radius:8px;border:1px solid #D9E2E8;margin-left:6px;}
 .progress{background:#D9E2E8;height:10px;border-radius:10px;overflow:hidden;margin:10px 0;} .bar{background:#0E7C7B;height:100%;width:0%;transition:width .3s;}
 </style></head><body>
-<div class="top"><h1>Port Numbers Quiz</h1><p>Test yourself - 39 ports • Learn first, then quiz</p><div style="margin-top:10px;"><a class="btn light" href="index.html">← Back to Learn Page</a></div></div>
+<div class="top"><h1>Port Numbers Quiz</h1><p>Test yourself - 39 ports • Learn first, then quiz</p><div style="margin-top:10px;"><a class="btn light" href="index.html">← Home</a> <a class="btn light" href="learn.html">← Back to Learn</a></div></div>
 <div class="wrap"><div class="card">
 <h2 style="margin:0 0 6px;color:#0F2A44;">How it works</h2>
 <p style="margin:0;font-size:14px;">Pick a mode, answer 10 questions, try to beat your last score. It picks random ports each time, so you can't just memorise the order.</p>
@@ -26,7 +26,7 @@ label{font-weight:bold;font-size:13px;} select{padding:8px;border-radius:8px;bor
 <button class="btn gold" onclick="nextQuestion()">Next question →</button> <button class="btn light" onclick="startQuiz()">Restart quiz</button>
 </div>
 <div id="finalBox" style="display:none;background:#FFF8E1;border-radius:10px;padding:14px;margin-top:14px;"></div>
-<div style="background:#F2F5F7;border-radius:10px;padding:12px;margin-top:14px;"><strong>Quick tip:</strong> If you get one wrong, read the description - it tells you what it does in plain English. Then hit Next. Don't just guess and move on.<br><a class="btn teal" href="index.html">← Back to Learn Page to revise</a></div>
+<div style="background:#F2F5F7;border-radius:10px;padding:12px;margin-top:14px;"><strong>Quick tip:</strong> If you get one wrong, read the description - it tells you what it does in plain English. Then hit Next. Don't just guess and move on.<br><a class="btn teal" href="learn.html">← Back to Learn Page to revise</a></div>
 </div></div>
 <div class="footer">Quiz page • Works offline • 39 ports</div>
 <script>
@@ -92,7 +92,7 @@ if(chosen===correct){btn.classList.add('correct');score++;streak++;bestStreak=Ma
 else{btn.classList.add('wrong');all.forEach(b=>{if(b.textContent===correct)b.classList.add('correct');});streak=0;document.getElementById('quizFeedback').innerHTML=`<span class="pill bad">✗ Not quite</span> <span>Correct: <strong>${correct}</strong></span>`;}
 document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;qnum++;
 }
-function showFinal(){document.getElementById('bar').style.width='100%';document.getElementById('quizQ').innerHTML='<strong>Done!</strong>';document.getElementById('quizOpts').innerHTML='';const pct=Math.round(score/qtotal*100);let msg=pct>=80?'Brilliant - you know these. Try 20 questions next.':pct>=50?'Good - you know the main ones. Go revise the ones you missed on the Learn page.':'Keep going - go back to Learn, read the Top 10, then try Easy mode.';document.getElementById('finalBox').style.display='block';document.getElementById('finalBox').innerHTML=`<strong>Final score: ${score} / ${qtotal} (${pct}%)</strong><br>Best streak: ${bestStreak}<br>${msg}<br><button class="btn gold" onclick="startQuiz()">Try again</button> <a class="btn teal" href="index.html">Back to Learn</a>`;}
+function showFinal(){document.getElementById('bar').style.width='100%';document.getElementById('quizQ').innerHTML='<strong>Done!</strong>';document.getElementById('quizOpts').innerHTML='';const pct=Math.round(score/qtotal*100);let msg=pct>=80?'Brilliant - you know these. Try 20 questions next.':pct>=50?'Good - you know the main ones. Go revise the ones you missed on the Learn page.':'Keep going - go back to Learn, read the Top 10, then try Easy mode.';document.getElementById('finalBox').style.display='block';document.getElementById('finalBox').innerHTML=`<strong>Final score: ${score} / ${qtotal} (${pct}%)</strong><br>Best streak: ${bestStreak}<br>${msg}<br><button class="btn gold" onclick="startQuiz()">Try again</button> <a class="btn teal" href="learn.html">Back to Learn</a>`;}
 document.getElementById('mode').addEventListener('change', startQuiz);document.getElementById('qtotal').addEventListener('change', startQuiz);
 startQuiz();
 </script></body></html>
