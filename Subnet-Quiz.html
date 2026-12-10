@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subnet Quiz</title>
+<style>
+*{box-sizing:border-box;} body{font-family:Arial,sans-serif;background:#0F2A44;color:#1A1A1A;margin:0;line-height:1.5;}
+.top{background:#0F2A44;color:white;text-align:center;padding:24px 16px 18px;} .top h1{margin:0 0 6px;font-size:24px;} .top p{margin:0;color:#CDE8E8;font-size:14px;}
+.wrap{max-width:700px;margin:0 auto;padding:16px 16px 32px;} .card{background:white;border-radius:12px;padding:20px;box-shadow:0 4px 18px rgba(0,0,0,.18);}
+.btn{display:inline-block;background:#0F2A44;color:white;border:none;padding:11px 18px;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;margin-top:10px;text-decoration:none;} .btn.teal{background:#0E7C7B;} .btn.gold{background:#E8A317;color:#0F2A44;} .btn.light{background:#F2F5F7;color:#0F2A44;border:1px solid #D9E2E8;}
+.quizbox{background:#E6F2F2;border:2px solid #0E7C7B;border-radius:12px;padding:16px;margin-top:14px;} .opt{display:block;width:100%;text-align:left;background:white;border:1px solid #D9E2E8;padding:12px;border-radius:8px;margin:6px 0;font-size:15px;cursor:pointer;} .opt:hover{border-color:#0E7C7B;} .opt.correct{background:#DFF5DF;border-color:#1A6B1A;} .opt.wrong{background:#FCE8E8;border-color:#9B1A1A;}
+.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold;} .good{background:#DFF5DF;color:#1A6B1A;} .bad{background:#FCE8E8;color:#9B1A1A;}
+.small{font-size:12.5px;color:#5A6B7A;} .footer{text-align:center;color:#CDE8E8;font-size:12px;padding:0 16px 20px;}
+label{font-weight:bold;font-size:13px;} select{padding:8px;border-radius:8px;border:1px solid #D9E2E8;margin-left:6px;}
+.progress{background:#D9E2E8;height:10px;border-radius:10px;overflow:hidden;margin:10px 0;} .bar{background:#0E7C7B;height:100%;width:0%;transition:width .3s;}
+</style></head><body>
+<div class="top"><h1>Subnet Quiz</h1><p>Power of 2 - Total minus 2 = Usable</p><div style="margin-top:10px;"><a class="btn light" href="index.html">← Back to Learn Page</a> <a class="btn light" href="port-quiz.html">Port Quiz →</a></div></div>
+<div class="wrap"><div class="card">
+<h2 style="margin:0 0 6px;color:#0F2A44;">How it works</h2>
+<p style="margin:0;font-size:14px;">Pick a mode, answer 10 questions. Same maths you did last night: <strong>32 - CIDR = host bits, 2 to that power = total, minus 2 = usable.</strong></p>
+<div style="margin-top:12px;"><label>Mode:</label> <select id="mode"><option value="usable">Usable Hosts - How many usable?</option><option value="total">Total Addresses - How many total?</option><option value="mixed">Mixed - both</option><option value="easy">Easy - /24 to /30 only</option></select>
+<label style="margin-left:12px;">Questions:</label> <select id="qtotal"><option>5</option><option selected>10</option><option>20</option></select></div>
+<div class="quizbox">
+<p style="margin:0;">Score: <strong><span id="score">0</span> / <span id="total">10</span></strong> &nbsp;•&nbsp; Streak: <strong><span id="streak">0</span></strong> &nbsp;•&nbsp; Question: <strong><span id="qnum">1</span></strong></p>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div id="quizQ" style="margin-top:6px;"></div><div id="quizOpts"></div><div id="quizFeedback" style="margin-top:10px;"></div>
+<button class="btn gold" onclick="nextQuestion()">Next question →</button> <button class="btn light" onclick="startQuiz()">Restart quiz</button>
+</div>
+<div id="finalBox" style="display:none;background:#FFF8E1;border-radius:10px;padding:14px;margin-top:14px;"></div>
+<div style="background:#F2F5F7;border-radius:10px;padding:12px;margin-top:14px;"><strong>Remember:</strong> Always power of 2, never host bits x host bits. 3 host bits = 2 x 2 x 2 = 8, not 3 x 3.<br><a class="btn teal" href="index.html">← Back to Learn to revise</a></div>
+</div></div>
+<div class="footer">Subnet Quiz • Works offline • /24 to /8</div>
+<script>
+let score=0, streak=0, bestStreak=0, qnum=1, qtotal=10, current=null, answered=false;
+const cidrs=[30,29,28,27,26,25,24,23,22,16,8];
+function getCidr(){
+  const m=document.getElementById('mode').value;
+  if(m==='easy') return [30,29,28,27,26,25,24][Math.floor(Math.random()*7)];
+  return cidrs[Math.floor(Math.random()*cidrs.length)];
+}
+function startQuiz(){score=0;streak=0;bestStreak=0;qnum=1;qtotal=parseInt(document.getElementById('qtotal').value);document.getElementById('score').textContent='0';document.getElementById('streak').textContent='0';document.getElementById('total').textContent=qtotal;document.getElementById('finalBox').style.display='none';nextQuestion();}
+function nextQuestion(){
+  if(qnum>qtotal){showFinal();return;}
+  const cidr=getCidr(); const hostBits=32-cidr; const total=Math.pow(2,hostBits); const usable=total-2;
+  const mode=document.getElementById('mode').value; let kind=mode; if(mode==='mixed'||mode==='easy') kind=Math.random()<0.5?'usable':'total';
+  current={cidr,total,usable,kind}; answered=false;
+  document.getElementById('qnum').textContent=qnum; document.getElementById('quizFeedback').innerHTML=''; document.getElementById('bar').style.width=((qnum-1)/qtotal*100)+'%';
+  let correctText, qText;
+  if(kind==='usable'){ qText=`<strong style="font-size:18px;">How many <u>usable</u> hosts in /${cidr}?</strong><br><span class="small">Remember: total minus 2 for network + broadcast</span>`; correctText=`${usable.toLocaleString()} usable`;}
+  else { qText=`<strong style="font-size:18px;">How many <u>total</u> addresses in /${cidr}?</strong><br><span class="small">Counting the 0 - total, before you take off network + broadcast</span>`; correctText=`${total.toLocaleString()} total`;}
+  document.getElementById('quizQ').innerHTML=qText;
+  let opts=[correctText];
+  // Generate plausible wrong answers by shifting CIDR by 1 or 2
+  const deltas=[-2,-1,1,2];
+  for(let d of deltas){
+    const c2=cidr+d; if(c2<8||c2>30) continue;
+    const t2=Math.pow(2,32-c2); const u2=t2-2;
+    const txt = kind==='usable' ? `${u2.toLocaleString()} usable` : `${t2.toLocaleString()} total`;
+    if(!opts.includes(txt)) opts.push(txt);
+    if(opts.length>=4) break;
+  }
+  while(opts.length<4){ const r=Math.pow(2,Math.floor(Math.random()*8)+2); const txt=kind==='usable'?`${(r-2).toLocaleString()} usable`:`${r.toLocaleString()} total`; if(!opts.includes(txt)) opts.push(txt); }
+  opts=opts.sort(()=>Math.random()-0.5);
+  document.getElementById('quizOpts').innerHTML=opts.map(o=>`<button class="opt" onclick="answerQuiz(this, '${o}', '${correctText}')">${o}</button>`).join('');
+}
+function answerQuiz(btn,chosen,correct){
+  if(answered) return; answered=true;
+  const all=document.querySelectorAll('#quizOpts .opt'); all.forEach(b=>b.disabled=true);
+  if(chosen===correct){ btn.classList.add('correct'); score++; streak++; bestStreak=Math.max(bestStreak,streak); document.getElementById('quizFeedback').innerHTML=`<span class="pill good">✓ Correct!</span> <span>/${current.cidr} = ${current.total.toLocaleString()} total, ${current.usable.toLocaleString()} usable</span>`;}
+  else { btn.classList.add('wrong'); all.forEach(b=>{ if(b.textContent===correct) b.classList.add('correct'); }); streak=0; document.getElementById('quizFeedback').innerHTML=`<span class="pill bad">✗ Not quite</span> <span>Correct: <strong>${correct}</strong> - /${current.cidr} = 32-${current.cidr}=${32-current.cidr} host bits, 2<sup>${32-current.cidr}</sup> = ${current.total.toLocaleString()} total, minus 2 = ${current.usable.toLocaleString()} usable</span>`;}
+  document.getElementById('score').textContent=score; document.getElementById('streak').textContent=streak; qnum++;
+}
+function showFinal(){ document.getElementById('bar').style.width='100%'; document.getElementById('quizQ').innerHTML='<strong>Done!</strong>'; document.getElementById('quizOpts').innerHTML=''; const pct=Math.round(score/qtotal*100); let msg=pct>=80?'Brilliant - you know subnets now. Try 20 questions next.':pct>=50?'Good - you know the main ones. Go revise the power-of-2 bit on Learn.':'Keep going - go back to Learn, remember: power of 2, always 2 x 2 x 2...'; document.getElementById('finalBox').style.display='block'; document.getElementById('finalBox').innerHTML=`<strong>Final score: ${score} / ${qtotal} (${pct}%)</strong><br>Best streak: ${bestStreak}<br>${msg}<br><button class="btn gold" onclick="startQuiz()">Try again</button> <a class="btn teal" href="index.html">Back to Learn</a>`;}
+document.getElementById('mode').addEventListener('change', startQuiz); document.getElementById('qtotal').addEventListener('change', startQuiz);
+startQuiz();
+</script></body></html>

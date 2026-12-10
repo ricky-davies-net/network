@@ -14,7 +14,7 @@ table.ports{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px
 @media(max-width:560px){.row{flex-direction:column;}}
 </style></head><body>
 <div class="top"><h1>Network Practice - Learn</h1><p>Subnet Calculator + Port Numbers Learning &nbsp;•&nbsp; For CCST / SC-900 / Cisco</p>
-<div style="margin-top:10px;"><a class="btn gold" href="port-quiz.html">Go to Port Quiz → Test yourself</a></div></div>
+<div style="margin-top:10px;"><a class="btn gold" href="port-quiz.html">Go to Port Quiz →</a> <a class="btn gold" href="subnet-quiz.html" style="background:#E8A317;">Go to Subnet Quiz →</a></div></div>
 <div class="tabs"><button class="tabbtn active" onclick="showTab('subnet',this)">🧮 Subnet Calculator</button><button class="tabbtn" onclick="showTab('ports',this)">📖 Port Numbers - Learn</button></div>
 <div class="wrap">
 <div id="tab-subnet" class="card">
@@ -23,7 +23,7 @@ table.ports{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px
 <button class="btn" onclick="calcSubnet()">Calculate</button><button class="btn teal" onclick="randomSubnet()">🎲 Practice one</button>
 <div id="subnetResult"></div>
 <p class="small"><strong>Remember:</strong> /24 = 256 addrs, 254 hosts. /25 = 128, 126 hosts. First = network, last = broadcast - can't use those for devices.</p>
-<div style="background:#FFF8E1;border-radius:10px;padding:12px;margin-top:12px;"><strong>Cheat sheet</strong><br><span class="small">/30=2 hosts • /29=6 • /28=14 • /27=30 • /26=62 • /25=126 • /24=254 • /23=510 • /16=65,534</span></div>
+<div style="background:#E6F2F2;border-radius:10px;padding:14px;margin-top:12px;"><strong>Ready to test subnets?</strong><br>Try the Subnet Quiz - it asks you usable hosts, network, broadcast, just like you did tonight.<br><a class="btn gold" href="subnet-quiz.html">Go to Subnet Quiz →</a></div><div style="background:#FFF8E1;border-radius:10px;padding:12px;margin-top:12px;"><strong>Cheat sheet</strong><br><span class="small">/30=2 hosts • /29=6 • /28=14 • /27=30 • /26=62 • /25=126 • /24=254 • /23=510 • /16=65,534</span></div>
 </div>
 <div id="tab-ports" class="card" style="display:none;">
 <h2>Port Numbers - Learn (39 ports)</h2><p>A port is a door number. IP gets you to the house, port gets you to the right door.</p>
